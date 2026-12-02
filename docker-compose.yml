@@ -3,19 +3,34 @@ services:
     image: redis:7-alpine
     ports:
       - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
-  app:
+  api:
     build: .
-    ports:
-      - "3000:3000"
+    env_file:
+      - .env
     environment:
-      PORT: 3000
       REDIS_URL: redis://redis:6379
-      GITHUB_APP_ID: ${GITHUB_APP_ID:-1}
-      GITHUB_PRIVATE_KEY_BASE64: ${GITHUB_PRIVATE_KEY_BASE64:-replace-with-base64-encoded-github-private-key}
-      GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-replace-with-webhook-secret}
-      GEMINI_API_KEY: ${GEMINI_API_KEY:-replace-with-gemini-api-key}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
-      GEMINI_FALLBACK_MODEL: ${GEMINI_FALLBACK_MODEL:-gemini-2.5-flash}
+      PORT: 3000
+    ports:
+      - "${PORT:-3000}:3000"
     depends_on:
-      - redis
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker:
+    build: .
+    command: ["node", "dist/worker.js"]
+    env_file:
+      - .env
+    environment:
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped

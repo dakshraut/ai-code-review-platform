@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const generateContent = vi.fn();
-const getGenerativeModel = vi.fn((options: { model: string }) => ({ generateContent }));
+const getGenerativeModel = vi.fn((options: { model: string }) => ({
+  model: options.model,
+  generateContent,
+}));
 const loggerMocks = vi.hoisted(() => ({
   info: vi.fn(),
   warn: vi.fn(),

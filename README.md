@@ -6,7 +6,7 @@ An asynchronous GitHub pull request reviewer built with Express, BullMQ, Redis, 
 
 1. Copy `.env.example` to `.env` and provide the GitHub App and Gemini credentials.
 2. Run `npm install`.
-3. Start Redis and the app with `docker compose up --build`, or run `npm run dev` after starting Redis separately.
+3. Start the API, worker, and Redis with `docker compose up --build`, or run `npm run dev` after starting Redis separately.
 
 The development command loads `.env` automatically. Node.js 20.6 or newer is required for this command.
 
