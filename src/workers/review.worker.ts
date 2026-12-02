@@ -1,5 +1,6 @@
 import { Worker } from "bullmq";
 import type { ConnectionOptions } from "bullmq";
+import { performance } from "node:perf_hooks";
 import { logger } from "../utils/logger.js";
 import { reviewJobSchema, type ReviewJob } from "../queues/review.queue.js";
 import { GitHubService } from "../services/github.service.js";
@@ -14,6 +15,7 @@ export function createReviewWorker(
   return new Worker<ReviewJob>(
     "pull-request-reviews",
     async (job) => {
+      const startedAt = performance.now();
       const parsed = reviewJobSchema.parse(job.data);
       const [owner = "", repo = ""] = parsed.repository.split("/", 2);
 
@@ -54,6 +56,7 @@ export function createReviewWorker(
           repository: parsed.repository,
           pullRequestNumber: parsed.pullRequestNumber,
           findingCount: review.comments.length,
+          durationMs: Math.round(performance.now() - startedAt),
         },
         "Pull request review completed",
       );

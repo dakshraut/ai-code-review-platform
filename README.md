@@ -127,7 +127,9 @@ The dev command loads `.env` and starts the API and worker together. Node.js 20.
 
 ## Screenshot
 
-> Screenshot placeholder — add an application screenshot here.
+>![Bot flags a hardcoded password](docs/demo1.png)
+
+>![Bot flags card data in logs](docs/demo2.png)
 
 ## Useful commands
 
